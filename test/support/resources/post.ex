@@ -914,6 +914,11 @@ defmodule AshPostgres.Test.Post do
       manual(AshPostgres.Test.Post.CommentsContainingTitle)
     end
 
+    has_many :dynamically_filtered_comments, AshPostgres.Test.Comment do
+      public?(true)
+      manual(AshPostgres.Test.Post.DynamicallyFilteredComments)
+    end
+
     has_many :comments_with_high_rating, AshPostgres.Test.Comment do
       public?(true)
       filter(expr(ratings.score > 5))

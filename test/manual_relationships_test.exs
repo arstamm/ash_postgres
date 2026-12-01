@@ -8,6 +8,30 @@ defmodule AshPostgres.Test.ManualRelationshipsTest do
 
   require Ash.Query
 
+  test "a dynamically filtered manual relationship can be paginated" do
+    post = Ash.create!(Post, %{title: "match"})
+
+    for _ <- 1..3 do
+      Ash.create!(Comment, %{title: "match"})
+    end
+
+    Ash.create!(Comment, %{title: "no match"})
+
+    comments = Ash.Query.page(Comment, limit: 2, count: true)
+
+    loaded =
+      Post
+      |> Ash.Query.filter(id == ^post.id)
+      |> Ash.Query.load(dynamically_filtered_comments: comments)
+      |> Ash.read_one!()
+
+    assert %Ash.Page.Offset{results: results, more?: true, count: 3} =
+             loaded.dynamically_filtered_comments
+
+    assert length(results) == 2
+    assert Enum.all?(results, &(&1.title == "match"))
+  end
+
   describe "manual first" do
     test "aggregates can be loaded with no data" do
       post =
